@@ -1,0 +1,6 @@
+/* The demo's own stylesheet, served by express.static (maxAge 1h). */
+body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; }
+header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+header form { display: inline; }
+label, input, button { display: block; margin: .25rem 0; }
+.flash { padding: .5rem; background: #eef6ff; border: 1px solid #9cc4f0; }
