@@ -124,9 +124,11 @@ app.get('/api/greeting', (req, res) => {
 const port = Number(process.env.PORT || 3000);
 const server = app.listen(port, () => console.log(`The Webship demo (Express ${require('express/package.json').version}) listens on ${port}.`));
 
-// A stop closes the server: what is being answered is finished, then the process ends.
+// A stop closes the server: what is being answered is finished, idle keep-alive connections are closed (they would
+// hold the server open), then the process ends.
 process.on('SIGTERM', () => {
   console.log('SIGTERM: closing the server.');
   server.close(() => process.exit(0));
+  server.closeIdleConnections();
   setTimeout(() => process.exit(0), 5000).unref();
 });

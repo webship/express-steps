@@ -180,8 +180,9 @@ From the exploration and the runs on both lines:
    ignores dotfiles (404).
 4. **Every answer carries `X-Powered-By: Express`** unless the app disables it.
 5. **The session cookie** is HttpOnly and SameSite Lax as express-session is told, and not Secure over http.
-6. **Measured** (Node 24.23.0's image): the packages in a few seconds; up in under 1 s; a stop in 0.4 s, exit 0
-   ("SIGTERM: closing the server."); the suite in about 6 s.
+6. **Measured** (Node 24.23.0's image): the packages in a few seconds; up in under 1 s; a stop in 0.2–0.5 s, exit 0
+   ("SIGTERM: closing the server.", idle keep-alive connections closed too, which would otherwise hold the server
+   open until a timeout); the suite in about 6 s.
 
 ## Testing this package
 
