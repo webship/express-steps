@@ -144,12 +144,14 @@ Then(/^the HTTP app should (not )?send the header "([^"]+)"(?: with "([^"]*)")?$
   const got = await answer(this);
   const headers = Object.fromEntries(Object.entries(got.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
   const has = Object.prototype.hasOwnProperty.call(headers, name.toLowerCase());
-  const actual = headers[name.toLowerCase()];
+  // A cookie's value is never shown: only its name and attributes.
+  const raw = headers[name.toLowerCase()];
+  const actual = /^(set-)?cookie$/i.test(name) && raw ? String(raw).split(/\n/).map((c) => c.replace(/=[^;]*/, '=…')).join(', ') : raw;
   if (not) {
     if (has) throw h.failure(this.page, `Expected the HTTP app not to send the header ${name}, but it sent "${actual}" (${got.where}).`, { hint: 'Express sends X-Powered-By unless app.disable(\'x-powered-by\') (or a helmet) is set.' });
     return;
   }
-  if (!has || (value !== undefined && value !== null && actual !== value)) {
+  if (!has || (value !== undefined && value !== null && raw !== value)) {
     throw h.failure(this.page, `Expected the HTTP app to send the header ${name}${value != null ? ` with "${value}"` : ''}, but it sent ${has ? `"${actual}"` : 'none'} (${got.where}).`, {
       hint: 'The answer read is the request this pack sent last in the scenario, or else the page loaded last.',
     });

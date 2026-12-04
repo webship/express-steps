@@ -29,7 +29,7 @@ docker run -d --name "${NAME}" --init --memory 256m --user "$(id -u):$(id -g)" -
   -e NODE_ENV=production -e SESSION_SECRET_FILE=/app/session-secret -v "${DIR}:/app:ro" -w /app "${IMAGE}" node app.js > /dev/null || exit 1
 for i in $(seq 1 60) ; do
   if curl -fs "http://127.0.0.1:${PORT}/" > /dev/null ; then
-    echo "The demo of Express ${LINE} is up at http://127.0.0.1:${PORT} ($(docker logs "${NAME}" 2>&1 | tail -1))." ; exit 0
+    echo "The demo of Express ${LINE} is up at http://127.0.0.1:${PORT} ($(docker logs "${NAME}" 2>&1 | grep -m1 "listens on"))." ; exit 0
   fi
   sleep 1
 done

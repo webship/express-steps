@@ -16,8 +16,8 @@ waiting for the page that answers each form, never for a fixed time:
   parsers' refusals (400 for malformed JSON, 413 for a body over the limit), content negotiation's 406, and redirects;
 - **static files:** the cache time (Cache-Control max-age), the ETag answered with 304, and dotfiles not served;
 - **headers:** a header sent with its value, or not sent (`X-Powered-By`);
-- **the session cookie:** HttpOnly, Secure and SameSite, read from the Set-Cookie header the app sent, not from the
-  browser, which reports a cookie with no SameSite as "Lax".
+- **the session cookie:** HttpOnly, Secure (exactly when served over HTTPS) and SameSite, read from the Set-Cookie
+  header the app sent, not from the browser, which reports a cookie with no SameSite as "Lax".
 
 No step phrase names the framework: a scenario reads `Given I am signed in to the HTTP app as "tester"` and
 `Then the HTTP app should answer 404 "Cannot GET /webship-no-such-page"`.
@@ -94,7 +94,8 @@ file only you can read, never in the code. It keeps its accounts in memory while
 
 Four features, ten scenarios: accounts (signed in and out, a wrong password, a page that needs an account), Express's
 own answers (its 404, a failing page with no stack trace, the body parser's 400 and 413, content negotiation's 406),
-static files and headers (an hour's cache and a 304, a dotfile, `X-Powered-By`), and the session cookie's flags.
+static files and headers (an hour's cache and a 304, a dotfile, `X-Powered-By`), and the session cookie's flags (Secure
+exactly when served over HTTPS).
 Eleven must-fail scenarios check that each assertion fails when it should, with its message and a hint.
 
 ## Settings
@@ -111,7 +112,7 @@ Eleven must-fail scenarios check that each assertion fails when it should, with 
 
 ## Steps
 
-18 step definitions; each has five examples in its JSDoc block.
+19 step definitions; each has five examples in its JSDoc block.
 
 ### `express-accounts.steps.js` (6)
 
@@ -139,10 +140,12 @@ Eleven must-fail scenarios check that each assertion fails when it should, with 
 - `Then the HTTP app should answer "<path>" again with 304`: asked again with its ETag.
 - `Then the HTTP app should not serve "<path>"`: 404.
 
-### `express-session.steps.js` (2)
+### `express-session.steps.js` (3)
 
 - `Then the HTTP app's session cookie should be HttpOnly` / `Secure` (or `should not be`)
 - `Then the HTTP app's session cookie should have SameSite "<Lax|Strict|None>"` / `should have no SameSite`
+- `Then the HTTP app's session cookie should be Secure when it is served over HTTPS`: Secure on an https address, not
+  on plain http.
 
 ## The accounts
 
@@ -179,7 +182,9 @@ From the exploration and the runs on both lines:
 3. **express.static** sends `Cache-Control: public, max-age=<seconds>` and a weak ETag, answers 304 for it, and
    ignores dotfiles (404).
 4. **Every answer carries `X-Powered-By: Express`** unless the app disables it.
-5. **The session cookie** is HttpOnly and SameSite Lax as express-session is told, and not Secure over http.
+5. **The session cookie** is HttpOnly and SameSite Lax as express-session is told. The demo trusts the one proxy in
+   front (`app.set('trust proxy', 1)`) and sets `cookie.secure: 'auto'`, so the cookie is Secure behind a TLS proxy
+   (DDEV's router, an ingress) and not on plain http, where a browser would never send a Secure cookie back.
 6. **Measured** (Node 24.23.0's image): the packages in a few seconds; up in under 1 s; a stop in 0.2–0.5 s, exit 0
    ("SIGTERM: closing the server.", idle keep-alive connections closed too, which would otherwise hold the server
    open until a timeout); the suite in about 6 s.

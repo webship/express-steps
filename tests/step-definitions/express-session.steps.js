@@ -57,3 +57,27 @@ Then(/^the HTTP app's session cookie should have (?:SameSite "(Lax|Strict|None)"
     });
   }
 });
+
+/**
+ * The session cookie is Secure exactly when the app is served over HTTPS: Secure on an https address (behind a TLS
+ * proxy too, with trust proxy and secure 'auto'), not Secure on plain http, where a browser would never send it back.
+ *
+ * Example #1: Then the HTTP app's session cookie should be Secure when it is served over HTTPS
+ * Example #2: And the HTTP app's session cookie should be Secure when it is served over HTTPS
+ * Example #3: Then the HTTP app's session cookie should be Secure when it is served over HTTPS
+ * Example #4: And the HTTP app's session cookie should be Secure when it is served over HTTPS
+ * Example #5: * the HTTP app's session cookie should be Secure when it is served over HTTPS
+ *
+ */
+Then(/^the HTTP app's session cookie should be Secure when it is served over HTTPS$/, async function () {
+  const set = line(this);
+  const https = new URL(this.page.url()).protocol === 'https:';
+  const has = /;\s*Secure\s*(?:;|$)/i.test(set);
+  if (https !== has) {
+    throw h.failure(this.page, `The HTTP app is served over ${https ? 'HTTPS' : 'plain http'}, but its session cookie is${has ? '' : ' not'} Secure: ${set.replace(/=[^;]*/, '=…')}.`, {
+      hint: https
+        ? 'Behind a TLS proxy, tell Express to trust it (app.set(\'trust proxy\', 1)) and set express-session\'s cookie.secure to \'auto\' (or true).'
+        : 'A Secure cookie is never sent back over plain http: set express-session\'s cookie.secure to \'auto\'.',
+    });
+  }
+});

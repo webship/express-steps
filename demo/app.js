@@ -28,6 +28,10 @@ const secret = fs.readFileSync(secretFile, 'utf8').trim();
 const app = express();
 const accounts = new Map();
 
+// Behind a TLS proxy (a router, an ingress), the proxy's X-Forwarded-Proto says the request came over HTTPS: trusted
+// from the one proxy in front, so the session cookie below is Secure there, and not on plain http.
+app.set('trust proxy', 1);
+
 const page = (title, body, who) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${title} - Webship demo</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/app.css"></head>
@@ -49,7 +53,8 @@ app.use(session({
   secret,
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: 'lax', secure: false },
+  // secure: 'auto': Secure when the request came over HTTPS (req.secure, through trust proxy), not on plain http.
+  cookie: { httpOnly: true, sameSite: 'lax', secure: 'auto' },
 }));
 app.use(express.urlencoded({ extended: false, limit: '2kb' }));
 
@@ -122,7 +127,11 @@ app.get('/api/greeting', (req, res) => {
 });
 
 const port = Number(process.env.PORT || 3000);
-const server = app.listen(port, () => console.log(`The Webship demo (Express ${require('express/package.json').version}) listens on ${port}.`));
+const server = app.listen(port, () => {
+  console.log(`The Webship demo (Express ${require('express/package.json').version}) listens on ${port}.`);
+  // Its accounts are kept in memory: every start begins with none.
+  console.log('No accounts yet (they are kept in memory, so every start begins with none): register them at /register.');
+});
 
 // A stop closes the server: what is being answered is finished, idle keep-alive connections are closed (they would
 // hold the server open), then the process ends.
