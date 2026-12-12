@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/express-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for web apps built with Express, a plugin for webship-js (Playwright and Cucumber): steps that register and sign in and out through the app's forms, read its flash messages, read Express's own answers (its 404 page, its error handler with no stack trace, its redirects), express.static's caching (Cache-Control, ETag and 304, dotfiles), the body parsers' refusals (400, 413), content negotiation (406), its headers and the session cookie as it is set.",
   "main": "tests/step-definitions/express-support.js",
   "files": [
