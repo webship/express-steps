@@ -1,5 +1,9 @@
 # express-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/express-steps) · [GitHub](https://github.com/webship/express-steps) · [Issues](https://github.com/webship/express-steps/issues) · [Releases](https://github.com/webship/express-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/express-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 <p align="center"><img src="https://raw.githubusercontent.com/webship/express-steps/2.0.x/assets/logo.svg" alt="Express logo" width="96"></p>
 
 Cucumber step definitions for web apps built with Express, for [webship-js](https://webship.co/docs/webship-js/2.0.x),
@@ -33,7 +37,7 @@ No step phrase names the framework: a scenario reads `Given I am signed in to th
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/express-steps
+npm install --save-dev webship-js @webship-js/express-steps
 ```
 
 List its step definitions in `cucumber.js`, after webship-js's own, and name the accounts in its world parameters,
@@ -56,6 +60,8 @@ worldParameters: {
   },
 },
 ```
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-express`](https://webship.co/docs/webship-workspace/1.0.x/plugins/express) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-express#install).
 
 ## Quick start
 
@@ -146,6 +152,17 @@ Eleven must-fail scenarios check that each assertion fails when it should, with 
 - `Then the HTTP app's session cookie should have SameSite "<Lax|Strict|None>"` / `should have no SameSite`
 - `Then the HTTP app's session cookie should be Secure when it is served over HTTPS`: Secure on an https address, not
   on plain http.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Express (the build makes them with its own tools).
+
+| User | Role in Express | What they can do |
+| --- | --- | --- |
+| `tester` | user | Registers and signs in |
+| `other` | user | Second account |
+
+Roles as Express documents them: https://expressjs.com/
 
 ## The accounts
 
